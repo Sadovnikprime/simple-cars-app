@@ -1,0 +1,15 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = "postgresql://postgres:postgres@localhost:5432/test"
+}
+
+model Car {
+  id     Int    @id @default(autoincrement())
+  brand  String
+  model  String
+  year   Int
+}

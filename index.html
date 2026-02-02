@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: sans-serif; padding: 20px; }
+        input { display: block; margin: 5px 0; padding: 8px; width: 200px; }
+        button { padding: 8px 15px; margin-top: 5px; }
+        #list { margin-top: 15px; }
+        #list p { margin: 5px 0; }
+    </style>
+</head>
+<body>
+    <input id="brand" placeholder="Марка">
+    <input id="model" placeholder="Модель">
+    <input id="year" placeholder="Год">
+    <button onclick="add()">Добавить</button>
+    
+    <div id="list"></div>
+
+    <script>
+        async function add() {
+            const brand = document.getElementById('brand').value;
+            const model = document.getElementById('model').value;
+            const year = document.getElementById('year').value;
+            
+            await fetch('/cars', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({brand, model, year: Number(year)})
+            });
+            
+            load();
+        }
+        
+        async function load() {
+            const res = await fetch('/cars');
+            const cars = await res.json();
+            
+            let html = '';
+            for (let car of cars) {
+                html += `<p>${car.brand} ${car.model} (${car.year})</p>`;
+            }
+            
+            document.getElementById('list').innerHTML = html;
+        }
+        
+        load();
+    </script>
+</body>
+</html>
