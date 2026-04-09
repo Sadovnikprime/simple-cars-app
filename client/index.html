@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+    <meta charset="UTF-8">
     <style>
         body { font-family: sans-serif; padding: 20px; }
         input { display: block; margin: 5px 0; padding: 8px; width: 200px; }
@@ -23,7 +24,7 @@
             const model = document.getElementById('model').value;
             const year = document.getElementById('year').value;
             
-            await fetch('/cars', {
+            await fetch('http://localhost:3000/cars', {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({brand, model, year: Number(year)})
@@ -33,7 +34,7 @@
         }
         
         async function load() {
-            const res = await fetch('/cars');
+            const res = await fetch('http://localhost:3000/cars');
             const cars = await res.json();
             
             let html = '';
