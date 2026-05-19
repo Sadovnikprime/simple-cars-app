@@ -1,17 +1,15 @@
-FROM node:22-alpine
+FROM node:18-alpine
 
 WORKDIR /app
 
-# Сначала копируем зависимости для кэширования слоев
 COPY package*.json ./
-RUN npm install
+RUN npm ci --omit=dev
+
+COPY prisma ./prisma
+RUN npx prisma generate
 
 COPY . .
 
-# Генерируем клиент Prisma
-RUN npx prisma generate
+EXPOSE 5000
 
-EXPOSE 3000
-
-# Команда: подождать БД, прокинуть схему и запустить сервер
-CMD npx prisma db push && node server.js
+CMD ["sh", "-c", "npx prisma migrate deploy && node index.js"]

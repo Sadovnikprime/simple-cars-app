@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автомобили</title>
+    <style>
+        body { font-family: sans-serif; padding: 20px; max-width: 640px; margin: 0 auto; }
+        h1 { margin-top: 0; }
+        input { display: block; margin: 5px 0; padding: 8px; width: 100%; max-width: 280px; box-sizing: border-box; }
+        button { padding: 8px 15px; margin-top: 8px; cursor: pointer; }
+        #list { margin-top: 20px; }
+        #form-error { margin-top: 10px; min-height: 1.2em; }
+        .car-item { padding: 8px 0; border-bottom: 1px solid #ddd; }
+        .error { color: #c00; }
+    </style>
+</head>
+<body>
+    <h1>Автомобили</h1>
+
+    <input id="brand" placeholder="Марка" autocomplete="off" required>
+    <input id="model" placeholder="Модель" autocomplete="off" required>
+    <input id="year" placeholder="Год" type="number" autocomplete="off" required>
+    <button type="button" onclick="addCar()">Добавить</button>
+    <p id="form-error" class="error" aria-live="polite"></p>
+
+    <div id="list"></div>
+
+    <script>
+        const errorMessages = {
+            brand_is_required: 'Укажите марку',
+            model_is_required: 'Укажите модель',
+            year_is_required: 'Укажите год',
+            failed_to_create_car: 'Не удалось добавить автомобиль',
+            failed_to_fetch_cars: 'Не удалось загрузить список',
+            api_unavailable: 'Сервер недоступен',
+        };
+
+        function showFormError(code) {
+            const el = document.getElementById('form-error');
+            el.textContent = errorMessages[code] || code || '';
+        }
+
+        function clearFormError() {
+            document.getElementById('form-error').textContent = '';
+        }
+
+        function validateForm() {
+            const brand = document.getElementById('brand').value.trim();
+            const model = document.getElementById('model').value.trim();
+            const year = document.getElementById('year').value.trim();
+
+            if (!brand) {
+                showFormError('brand_is_required');
+                return null;
+            }
+            if (!model) {
+                showFormError('model_is_required');
+                return null;
+            }
+            if (!year || Number.isNaN(Number(year))) {
+                showFormError('year_is_required');
+                return null;
+            }
+
+            clearFormError();
+            return { brand, model, year: Number(year) };
+        }
+
+        async function loadCars() {
+            const container = document.getElementById('list');
+
+            try {
+                const response = await fetch('/api/cars');
+                const cars = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(cars.error || 'failed_to_fetch_cars');
+                }
+
+                if (cars.length === 0) {
+                    container.innerHTML = '<p>список автомобилей пуст</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                cars.forEach((car) => {
+                    const item = document.createElement('div');
+                    item.className = 'car-item';
+                    item.innerHTML = `
+                        <p>ID: ${car.id}</p>
+                        <p>${car.brand} ${car.model} (${car.year})</p>
+                        <hr>
+                    `;
+                    container.appendChild(item);
+                });
+            } catch (error) {
+                container.innerHTML = `<p class="error">${errorMessages[error.message] || error.message}</p>`;
+            }
+        }
+
+        async function addCar() {
+            const payload = validateForm();
+            if (!payload) return;
+
+            try {
+                const response = await fetch('/api/cars', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload),
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    showFormError(data.error || 'failed_to_create_car');
+                    return;
+                }
+
+                document.getElementById('brand').value = '';
+                document.getElementById('model').value = '';
+                document.getElementById('year').value = '';
+                clearFormError();
+
+                await loadCars();
+            } catch (error) {
+                showFormError('failed_to_create_car');
+            }
+        }
+
+        loadCars();
+    </script>
+</body>
+</html>
